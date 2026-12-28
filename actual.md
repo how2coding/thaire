@@ -55,6 +55,33 @@
 
 ในรายงาน Claim เงื่อนไข JOIN ของ `incomeSaving` และ `incomeAss` เหมือนกัน รวมถึงการอ้าง `saving.PolicyNo` ทั้งสองจุด จึงยังไม่ได้แยกการจับคู่ฝั่ง Association ตามชื่อ alias
 
+## ตารางที่ JOIN เพิ่มในรายงาน
+
+เมื่อใช้ผล SELECT ต้นทางเป็นตารางหลัก รายงานทั้งสามอ่านตารางเพิ่มเติมตามรายการด้านล่าง รวม **15 ตารางเมื่อไม่นับซ้ำข้ามรายงาน**
+
+| ตาราง | Premium | Refund | Claim | ข้อมูลที่ใช้ในรายงาน |
+|---|:---:|:---:|:---:|---|
+| `Title` | ✓ | ✓ | ✓ | คำนำหน้าชื่อ |
+| `Sex` | ✓ | ✓ | ✓ | ชื่อเพศ |
+| `ReinsuranceContract` | ✓ | ✓ | ✓ | ชื่อสัญญา |
+| `ReinsuranceCompany` | ✓ | ✓ | ✓ | ชื่อบริษัทประกันภัยต่อ |
+| `ReinsuranceContractType` | ✓ | ✓ | ✓ | ชื่อประเภทสัญญา |
+| `ReinsuranceDataFrom` | ✓ | ✓ | ✓ | ชื่อแหล่งที่มาของรายการ |
+| `ReinsuranceTransactionType` | ✓ | ✓ | ✓* | ชื่อประเภทธุรกรรม |
+| `ReinsuranceProcess` | ✓ | ✓ | ✓ | วันที่ยืนยัน `ConfirmDate` |
+| `GroupInsuranceMember` | ✓ | ✓ | ✓ | วันเกิดฝั่ง Loan |
+| `PersonalInsuranceSaving` | ✓ | ✓ | ✓ | วันเกิดฝั่ง Saving และใช้ `PolicyNo` ในเงื่อนไข JOIN ของ Claim |
+| `AssociationApplication` | ✓ | ✓ | ✓ | วันเกิดฝั่ง Association |
+| `AssuranceStatus` | ✓ | — | — | ชื่อสถานะกรมธรรม์ |
+| `ReinsuranceCoverageType` | — | ✓ | ✓* | ชื่อประเภทความคุ้มครอง |
+| `ReinsuranceClaimType` | — | — | ✓ | ชื่อประเภทสินไหม |
+| `CompensateIncome` | — | — | ✓ | สถานที่เกิดเหตุ `ReasonLocation` |
+| **รวมตารางต่อรายงาน** | **12** | **12** | **14** | |
+
+\* ใน Claim มี JOIN สองตารางนี้อยู่ใน SQL เดิม แต่ SELECT ไม่ได้ใช้คอลัมน์จากสองตารางนี้ เมื่อนับเฉพาะตารางที่รายงาน Claim ใช้เพื่อให้ได้ข้อมูลแสดงผล จะเหลือ **12 ตาราง**
+
+Claim มี **15 คำสั่ง JOIN** สำหรับ **14 ตาราง** เพราะ JOIN `CompensateIncome` สองครั้งด้วย alias `incomeSaving` และ `incomeAss` ส่วน Premium และ Refund มีอย่างละ **12 คำสั่ง JOIN**
+
 ## ความต่างของ WHERE
 
 SQL ต้นทางคัดรายการเข้ารอบ Actual ส่วน SQL รายงานเลือกแถวที่มีอยู่ในตาราง Actual ตาม `DataDate = @DataDate`, `ReinsuranceCompanyID = @ReinsuranceCompany` และ `PlanCode = @PlanCode`
